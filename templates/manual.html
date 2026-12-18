@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% set active_page = "manual" %}
+{% block title %}Manual Prediction{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+  <div class="container-sm">
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="eyebrow">
+        <span class="icon">🔍</span>
+        Manual Input Mode
+      </div>
+      <h1>Manual <span class="gradient">Prediction</span></h1>
+      <p class="subtitle">
+        Enter network flow feature values below. The ensemble of 3 DQN agents will 
+        analyze the input and classify the traffic as ATTACK or NORMAL.
+      </p>
+    </div>
+
+    <!-- Input Form Card -->
+    <div class="glass-card">
+      <form action="/manual_predict" method="POST" id="manualForm">
+        <div class="form-grid">
+          {% for f in features %}
+          <div class="form-group">
+            <label for="field_{{ loop.index }}">{{ f }}</label>
+            <input type="number" step="any" name="{{ f }}" id="field_{{ loop.index }}" 
+                   placeholder="0.0" required/>
+          </div>
+          {% endfor %}
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg" id="predictBtn">
+          <span>🛡</span> Analyze Network Flow
+          <span class="arr">→</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Result Panel -->
+    {% if result %}
+    <div class="result-panel {{ 'danger' if result == 'ATTACK' else 'safe' }}" style="margin-top:2rem;">
+      <div class="result-header">
+        <div class="result-icon {{ 'danger' if result == 'ATTACK' else 'safe' }}">
+          {% if result == 'ATTACK' %}⚠️{% else %}✅{% endif %}
+        </div>
+        <div>
+          <div class="result-label">Classification Result</div>
+          <div class="result-value {{ 'danger' if result == 'ATTACK' else 'safe' }}">
+            {% if result == 'ATTACK' %}⚠ ATTACK DETECTED{% else %}✓ NORMAL TRAFFIC{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Ensemble Confidence -->
+      <div class="ensemble-conf">
+        <span class="ensemble-label">Ensemble Confidence</span>
+        <div class="ensemble-bar">
+          <div class="ensemble-bar-fill {{ 'danger' if result == 'ATTACK' else 'safe' }}" 
+               style="width:{{ (confidence * 100)|round }}%;background:{{ 'var(--grad-danger)' if result == 'ATTACK' else 'var(--grad-safe)' }}"></div>
+        </div>
+        <span class="ensemble-value" style="color:{{ 'var(--red)' if result == 'ATTACK' else 'var(--green)' }}">
+          {{ (confidence * 100)|round(1) }}%
+        </span>
+      </div>
+
+      <!-- Per-Agent Scores -->
+      <div class="confidence-section">
+        <h4>
+          <span>🧠</span> Individual Agent Scores
+        </h4>
+        <div class="agent-grid">
+          <div class="agent-card">
+            <div class="agent-name">Agent 1 — DQN</div>
+            <div class="agent-score" style="color:{{ 'var(--red)' if result == 'ATTACK' else 'var(--green)' }}">
+              {{ (model1_conf * 100)|round(1) }}%
+            </div>
+            <div class="agent-bar">
+              <div class="agent-bar-fill {{ 'danger' if result == 'ATTACK' else 'safe' }}" 
+                   style="width:{{ (model1_conf * 100)|round }}%"></div>
+            </div>
+          </div>
+          <div class="agent-card">
+            <div class="agent-name">Agent 2 — DQN</div>
+            <div class="agent-score" style="color:{{ 'var(--red)' if result == 'ATTACK' else 'var(--green)' }}">
+              {{ (model2_conf * 100)|round(1) }}%
+            </div>
+            <div class="agent-bar">
+              <div class="agent-bar-fill {{ 'danger' if result == 'ATTACK' else 'safe' }}" 
+                   style="width:{{ (model2_conf * 100)|round }}%"></div>
+            </div>
+          </div>
+          <div class="agent-card">
+            <div class="agent-name">Agent 3 — DQN</div>
+            <div class="agent-score" style="color:{{ 'var(--red)' if result == 'ATTACK' else 'var(--green)' }}">
+              {{ (model3_conf * 100)|round(1) }}%
+            </div>
+            <div class="agent-bar">
+              <div class="agent-bar-fill {{ 'danger' if result == 'ATTACK' else 'safe' }}" 
+                   style="width:{{ (model3_conf * 100)|round }}%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Agent Votes -->
+      <div class="ensemble-conf" style="margin-top:1rem;">
+        <span class="ensemble-label">Agent Votes</span>
+        <div style="display:flex;gap:.5rem;">
+          {% for vote in agent_votes %}
+          <span style="display:inline-flex;align-items:center;justify-content:center;
+                       width:32px;height:32px;border-radius:8px;font-size:.75rem;font-weight:700;
+                       background:{{ 'rgba(239,68,68,.12)' if vote == 1 else 'rgba(16,185,129,.12)' }};
+                       color:{{ 'var(--red)' if vote == 1 else 'var(--green)' }};
+                       border:1px solid {{ 'rgba(239,68,68,.2)' if vote == 1 else 'rgba(16,185,129,.2)' }};">
+            {{ '⚠' if vote == 1 else '✓' }}
+          </span>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Suggestion -->
+      <div class="suggestion-box {{ 'danger' if result == 'ATTACK' else 'safe' }}">
+        <span class="suggestion-icon">{{ '🚨' if result == 'ATTACK' else '💡' }}</span>
+        <div>
+          <strong style="font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;">
+            {{ 'Security Advisory' if result == 'ATTACK' else 'System Status' }}
+          </strong>
+          <p style="margin-top:.3rem;color:var(--white);opacity:.85;">{{ suggestion }}</p>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Back navigation -->
+    <div class="back-row">
+      <a href="/" class="btn btn-secondary">← Back to Dashboard</a>
+      {% if result %}
+      <a href="/manual" class="btn btn-cyan">New Analysis</a>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Animate confidence bars after page load
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.agent-bar-fill, .ensemble-bar-fill').forEach(bar => {
+    const w = bar.style.width;
+    bar.style.width = '0%';
+    setTimeout(() => { bar.style.width = w; }, 300);
+  });
+});
+</script>
+{% endblock %}

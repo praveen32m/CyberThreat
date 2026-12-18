@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% set active_page = "home" %}
+{% block title %}CyberShield AI{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block content %}
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-rings">
+    <div class="ring r1"></div>
+    <div class="ring r2"></div>
+    <div class="ring r3"></div>
+  </div>
+  <div class="hex-pattern"></div>
+
+  <div class="hero-inner">
+    <div class="hero-tag">
+      <span class="blink-dot"></span>
+      Multi-Agent Reinforcement Learning
+    </div>
+
+    <h1>
+      <span class="line1">CYBER THREAT</span>
+      <span class="line2">DETECTION</span>
+    </h1>
+
+    <p class="hero-sub">
+      AI-powered network defense using an ensemble of Deep Q-Network agents 
+      trained to identify malicious traffic patterns in real time.
+    </p>
+
+    <div class="hero-cta">
+      <a href="/live" class="btn btn-primary btn-lg">
+        <span>⚡</span> Live Monitor
+        <span class="arr">→</span>
+      </a>
+      <a href="/manual" class="btn btn-secondary btn-lg">
+        Manual Analysis
+      </a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <span class="hero-stat-num">3</span>
+        <span class="hero-stat-label">DQN Agents</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">20</span>
+        <span class="hero-stat-label">Features Analyzed</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">2K</span>
+        <span class="hero-stat-label">Trained Samples</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker">
+    <span>NETWORK DEFENSE <em>●</em> DDoS DETECTION <em>●</em> INTRUSION ANALYSIS <em>●</em> PACKET INSPECTION <em>●</em> ANOMALY DETECTION <em>●</em> REAL-TIME MONITORING <em>●</em> CICIDS-2017 DATASET <em>●</em> DEEP REINFORCEMENT LEARNING <em>●</em></span>
+    <span>NETWORK DEFENSE <em>●</em> DDoS DETECTION <em>●</em> INTRUSION ANALYSIS <em>●</em> PACKET INSPECTION <em>●</em> ANOMALY DETECTION <em>●</em> REAL-TIME MONITORING <em>●</em> CICIDS-2017 DATASET <em>●</em> DEEP REINFORCEMENT LEARNING <em>●</em></span>
+  </div>
+</div>
+
+<!-- FEATURES / SERVICES -->
+<section class="services-section" id="services">
+  <div class="sec-header">
+    <div>
+      <p class="sec-eyebrow">Detection Modes</p>
+      <h2 class="sec-title">How It Works</h2>
+    </div>
+  </div>
+
+  <div class="service-cards">
+    <!-- Card 1: Manual -->
+    <div class="service-card">
+      <span class="service-num">01</span>
+      <div class="service-icon si-cyan">🔍</div>
+      <h3>Manual Prediction</h3>
+      <p>Enter individual network flow parameters and receive instant AI-powered threat classification with per-agent confidence scores.</p>
+      <a href="/manual" class="card-link">
+        Analyze Now <span class="arr">→</span>
+      </a>
+    </div>
+
+    <!-- Card 2: Dataset -->
+    <div class="service-card">
+      <span class="service-num">02</span>
+      <div class="service-icon si-violet">📊</div>
+      <h3>Automated Dataset Analysis</h3>
+      <p>Randomly sample from the CICIDS-2017 dataset or upload your own CSV to batch-analyze network flows for potential threats.</p>
+      <a href="/dataset" class="card-link">
+        Explore Dataset <span class="arr">→</span>
+      </a>
+    </div>
+
+    <!-- Card 3: Live -->
+    <div class="service-card">
+      <span class="service-num">03</span>
+      <div class="service-icon si-pink">📡</div>
+      <h3>Live Network Monitoring</h3>
+      <p>Capture real-time system network I/O, transform it into model features, and continuously classify traffic health with auto-refresh.</p>
+      <a href="/live" class="card-link">
+        Start Monitoring <span class="arr">→</span>
+      </a>
+    </div>
+
+    <!-- Card 4: Upload -->
+    <div class="service-card">
+      <span class="service-num">04</span>
+      <div class="service-icon si-amber">📁</div>
+      <h3>CSV Upload & Predict</h3>
+      <p>Upload a custom CSV file with network flow data. The system extracts features and runs ensemble inference to detect anomalies.</p>
+      <a href="/upload_dataset" class="card-link">
+        Upload CSV <span class="arr">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE SECTION -->
+<section class="services-section">
+  <div class="sec-header">
+    <div>
+      <p class="sec-eyebrow">Under The Hood</p>
+      <h2 class="sec-title">System Architecture</h2>
+    </div>
+  </div>
+
+  <div class="glass-card" style="max-width:900px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2rem;text-align:center;">
+      <div>
+        <div style="font-size:2.5rem;margin-bottom:.5rem;">🧠</div>
+        <h4 style="font-size:.85rem;margin-bottom:.4rem;">DQN Agents</h4>
+        <p style="font-size:.78rem;color:var(--muted);line-height:1.6;">3 independently trained Deep Q-Network agents process 20 traffic features through 64→32→2 neural architecture.</p>
+      </div>
+      <div>
+        <div style="font-size:2.5rem;margin-bottom:.5rem;">⚖️</div>
+        <h4 style="font-size:.85rem;margin-bottom:.4rem;">Ensemble Voting</h4>
+        <p style="font-size:.78rem;color:var(--muted);line-height:1.6;">Agent predictions are aggregated via probability averaging. Final classification uses a 0.5 threshold for ATTACK/NORMAL.</p>
+      </div>
+      <div>
+        <div style="font-size:2.5rem;margin-bottom:.5rem;">🎯</div>
+        <h4 style="font-size:.78rem;margin-bottom:.4rem;">Action Suggestions</h4>
+        <p style="font-size:.78rem;color:var(--muted);line-height:1.6;">Contextual recommendations based on flow metrics like packet rate, byte volume, port usage, and timing anomalies.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section style="position:relative;z-index:2;padding:6rem 2rem;text-align:center;">
+  <h2 style="font-family:var(--font-display);font-size:clamp(3rem,8vw,6rem);line-height:1;background:var(--grad-pri);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 60px rgba(0,212,255,.15));margin-bottom:1rem;">
+    START DEFENDING
+  </h2>
+  <p style="color:var(--muted);font-size:.9rem;margin-bottom:2rem;">Choose a detection mode and begin analyzing network traffic.</p>
+  <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+    <a href="/manual" class="btn btn-primary btn-lg">Manual Mode</a>
+    <a href="/live" class="btn btn-secondary btn-lg">Live Mode</a>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="site-footer">
+  <div class="footer-brand">CyberShield AI</div>
+  <div class="footer-links">
+    <a href="/">Home</a>
+    <a href="/manual">Manual</a>
+    <a href="/dataset">Dataset</a>
+    <a href="/live">Live</a>
+  </div>
+  <small>&copy; 2026 CyberShield — MARL Threat Detection System</small>
+</footer>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Nav active state
+const navLinks = document.querySelectorAll('.nav-links a');
+navLinks.forEach(l => l.addEventListener('click', () => {
+  navLinks.forEach(x => x.classList.remove('active'));
+  l.classList.add('active');
+}));
+</script>
+{% endblock %}

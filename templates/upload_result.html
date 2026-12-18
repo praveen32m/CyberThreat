@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% set active_page = "upload" %}
+{% block title %}Upload Result{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+  <div class="container-sm">
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="eyebrow">
+        <span class="icon">📁</span>
+        CSV Analysis Result
+      </div>
+      <h1>Upload <span class="gradient">Results</span></h1>
+      <p class="subtitle">
+        Analysis of the uploaded dataset using the DQN ensemble model.
+      </p>
+    </div>
+
+    <!-- Feature Values Card -->
+    <div class="glass-card">
+      <h3 style="font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:1.2rem;display:flex;align-items:center;gap:.5rem;">
+        <span>📋</span> Extracted Feature Values
+      </h3>
+      <div class="features-grid">
+        {% for k, v in features.items() %}
+        <div class="feature-chip">
+          <span class="feature-name">{{ k }}</span>
+          <span class="feature-val">{{ v }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Result Panel -->
+    <div class="result-panel {{ 'danger' if result == 'ATTACK' else 'safe' }}" style="margin-top:1.5rem;">
+      <div class="result-header">
+        <div class="result-icon {{ 'danger' if result == 'ATTACK' else 'safe' }}">
+          {% if result == 'ATTACK' %}⚠️{% else %}✅{% endif %}
+        </div>
+        <div>
+          <div class="result-label">Classification Result</div>
+          <div class="result-value {{ 'danger' if result == 'ATTACK' else 'safe' }}">
+            {% if result == 'ATTACK' %}⚠ ATTACK DETECTED{% else %}✓ NORMAL TRAFFIC{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Ensemble Confidence -->
+      <div class="ensemble-conf">
+        <span class="ensemble-label">Ensemble Confidence</span>
+        <div class="ensemble-bar">
+          <div class="ensemble-bar-fill" 
+               style="width:{{ (confidence * 100)|round }}%;background:{{ 'var(--grad-danger)' if result == 'ATTACK' else 'var(--grad-safe)' }}"></div>
+        </div>
+        <span class="ensemble-value" style="color:{{ 'var(--red)' if result == 'ATTACK' else 'var(--green)' }}">
+          {{ (confidence * 100)|round(1) }}%
+        </span>
+      </div>
+
+      <!-- Per-Agent Scores -->
+      <div class="confidence-section">
+        <h4><span>🧠</span> Individual Agent Scores</h4>
+        <div class="agent-grid">
+          <div class="agent-card">
+            <div class="agent-name">Agent 1 — DQN</div>
+            <div class="agent-score" style="color:{{ 'var(--red)' if result == 'ATTACK' else 'var(--green)' }}">
+              {{ (model1_conf * 100)|round(1) }}%
+            </div>
+            <div class="agent-bar">
+              <div class="agent-bar-fill {{ 'danger' if result == 'ATTACK' else 'safe' }}" 
+                   style="width:{{ (model1_conf * 100)|round }}%"></div>
+            </div>
+          </div>
+          <div class="agent-card">
+            <div class="agent-name">Agent 2 — DQN</div>
+            <div class="agent-score" style="color:{{ 'var(--red)' if result == 'ATTACK' else 'var(--green)' }}">
+              {{ (model2_conf * 100)|round(1) }}%
+            </div>
+            <div class="agent-bar">
+              <div class="agent-bar-fill {{ 'danger' if result == 'ATTACK' else 'safe' }}" 
+                   style="width:{{ (model2_conf * 100)|round }}%"></div>
+            </div>
+          </div>
+          <div class="agent-card">
+            <div class="agent-name">Agent 3 — DQN</div>
+            <div class="agent-score" style="color:{{ 'var(--red)' if result == 'ATTACK' else 'var(--green)' }}">
+              {{ (model3_conf * 100)|round(1) }}%
+            </div>
+            <div class="agent-bar">
+              <div class="agent-bar-fill {{ 'danger' if result == 'ATTACK' else 'safe' }}" 
+                   style="width:{{ (model3_conf * 100)|round }}%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Suggestion -->
+      <div class="suggestion-box {{ 'danger' if result == 'ATTACK' else 'safe' }}">
+        <span class="suggestion-icon">{{ '🚨' if result == 'ATTACK' else '💡' }}</span>
+        <div>
+          <strong style="font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;">
+            {{ 'Security Advisory' if result == 'ATTACK' else 'System Status' }}
+          </strong>
+          <p style="margin-top:.3rem;color:var(--white);opacity:.85;">{{ suggestion }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="back-row" style="gap:1rem;">
+      <a href="/upload_dataset" class="btn btn-primary">
+        <span>📁</span> Upload Another
+      </a>
+      <a href="/dataset" class="btn btn-cyan">
+        <span>📊</span> Dataset Mode
+      </a>
+      <a href="/" class="btn btn-secondary">← Dashboard</a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.agent-bar-fill, .ensemble-bar-fill').forEach(bar => {
+    const w = bar.style.width;
+    bar.style.width = '0%';
+    setTimeout(() => { bar.style.width = w; }, 300);
+  });
+});
+</script>
+{% endblock %}

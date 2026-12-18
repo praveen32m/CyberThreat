@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>{% block title %}CyberShield AI{% endblock %} — Threat Detection</title>
+<meta name="description" content="Multi-Agent Deep Reinforcement Learning based Cyber Threat Detection System. Real-time network monitoring and analysis powered by DQN ensemble models."/>
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"/>
+
+<!-- Global CSS -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+
+{% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<!-- Ambient Background -->
+<div class="cyber-bg"></div>
+<div class="grid-overlay"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<!-- Navigation -->
+<nav class="top-nav" id="topNav">
+  <div class="nav-container">
+    <a href="/" class="nav-brand">
+      <div class="shield">🛡</div>
+      <span>CYBERSHIELD</span>
+    </a>
+    <div class="nav-links">
+      <a href="/" class="{% if active_page == 'home' %}active{% endif %}">Home</a>
+      <a href="/manual" class="{% if active_page == 'manual' %}active{% endif %}">Manual</a>
+      <a href="/dataset" class="{% if active_page == 'dataset' %}active{% endif %}">Dataset</a>
+      <a href="/upload_dataset" class="{% if active_page == 'upload' %}active{% endif %}">Upload</a>
+      <a href="/live" class="{% if active_page == 'live' %}active{% endif %}">Live</a>
+    </div>
+    <div class="nav-status">
+      <span class="pulse"></span>
+      System Online
+    </div>
+  </div>
+</nav>
+
+{% block content %}{% endblock %}
+
+<!-- Footer -->
+{% block footer %}
+<footer class="site-footer">
+  <div class="footer-brand">CyberShield AI</div>
+  <div class="footer-links">
+    <a href="/">Home</a>
+    <a href="/manual">Manual</a>
+    <a href="/dataset">Dataset</a>
+    <a href="/live">Live</a>
+  </div>
+  <small>&copy; 2026 CyberShield — MARL Threat Detection System</small>
+</footer>
+{% endblock %}
+
+<script>
+// Nav scroll effect
+const nav = document.getElementById('topNav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// Card reveal on scroll
+const observeCards = document.querySelectorAll('.glass-card, .stat-card, .service-card');
+const cardObserver = new IntersectionObserver((entries) => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      setTimeout(() => {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }, i * 80);
+      cardObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.1 });
+
+observeCards.forEach(c => {
+  if (!c.style.opacity) {
+    c.style.opacity = '0';
+    c.style.transform = 'translateY(20px)';
+    c.style.transition = 'opacity .6s ease, transform .6s ease, border-color .3s, box-shadow .3s';
+  }
+  cardObserver.observe(c);
+});
+</script>
+
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

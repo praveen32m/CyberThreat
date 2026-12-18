@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% set active_page = "upload" %}
+{% block title %}Upload Dataset{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+  <div class="container-xs">
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="eyebrow">
+        <span class="icon">📁</span>
+        CSV Upload Mode
+      </div>
+      <h1>Upload <span class="gradient">Dataset</span></h1>
+      <p class="subtitle">
+        Upload a CSV file containing network flow data. The system will extract features 
+        and run ensemble inference on the first record.
+      </p>
+    </div>
+
+    <!-- Upload Card -->
+    <div class="glass-card">
+      <form method="POST" enctype="multipart/form-data" id="uploadForm">
+        <div class="upload-zone" id="dropZone">
+          <div class="upload-icon">📄</div>
+          <h3>Drag & Drop Your CSV File</h3>
+          <p>or click to browse files</p>
+          <input type="file" name="dataset" accept=".csv" required id="fileInput"/>
+          <div class="file-name" id="fileName"></div>
+        </div>
+
+        <div style="margin-top:1.5rem;">
+          <button type="submit" class="btn btn-primary btn-block btn-lg" id="uploadBtn">
+            <span>🛡</span> Analyze Dataset
+            <span class="arr">→</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Info note -->
+      <div style="margin-top:1.5rem;padding:1rem 1.2rem;border-radius:12px;background:rgba(0,212,255,.04);border:1px solid rgba(0,212,255,.1);font-size:.8rem;color:var(--muted);line-height:1.7;">
+        <strong style="color:var(--cyan);">ℹ Note:</strong> 
+        The CSV file should contain the same feature columns as the CICIDS-2017 dataset. 
+        Only the first row will be analyzed by the ensemble model.
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="back-row">
+      <a href="/dataset" class="btn btn-secondary">← Dataset Mode</a>
+      <a href="/" class="btn btn-secondary">← Dashboard</a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+const fileName = document.getElementById('fileName');
+
+// File input change
+fileInput.addEventListener('change', () => {
+  if (fileInput.files.length > 0) {
+    fileName.textContent = '📎 ' + fileInput.files[0].name;
+    fileName.classList.add('show');
+    dropZone.style.borderColor = 'var(--cyan)';
+    dropZone.style.background = 'rgba(0,212,255,.03)';
+  }
+});
+
+// Drag & drop
+['dragenter','dragover'].forEach(ev => {
+  dropZone.addEventListener(ev, (e) => {
+    e.preventDefault();
+    dropZone.classList.add('drag-over');
+  });
+});
+['dragleave','drop'].forEach(ev => {
+  dropZone.addEventListener(ev, (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('drag-over');
+  });
+});
+dropZone.addEventListener('drop', (e) => {
+  const dt = e.dataTransfer;
+  fileInput.files = dt.files;
+  fileInput.dispatchEvent(new Event('change'));
+});
+</script>
+{% endblock %}

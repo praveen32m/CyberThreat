@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% set active_page = "live" %}
+{% block title %}Live Monitoring{% endblock %}
+
+{% block extra_head %}
+<meta http-equiv="refresh" content="3"/>
+{% endblock %}
+
+{% block content %}
+<!-- Scan line effect -->
+<div class="scanline"></div>
+
+<div class="page-wrap">
+  <div class="container-sm">
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="eyebrow">
+        <span class="live-badge">
+          <span class="live-dot"></span>
+          LIVE
+        </span>
+      </div>
+      <h1>Network <span class="gradient">Monitoring</span></h1>
+      <p class="subtitle">
+        Real-time system network I/O captured and analyzed by the DQN ensemble. 
+        Page auto-refreshes every 3 seconds.
+      </p>
+    </div>
+
+    <!-- Live Stats Grid -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">
+          <span>📤</span> Bytes Sent
+        </div>
+        <div class="stat-value" style="color:var(--cyan)">
+          {{ bytes_sent }}
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">
+          <span>📥</span> Bytes Received
+        </div>
+        <div class="stat-value" style="color:var(--teal)">
+          {{ bytes_received }}
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">
+          <span>🔺</span> Packets Sent
+        </div>
+        <div class="stat-value" style="color:var(--violet)">
+          {{ packets_sent }}
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">
+          <span>🔻</span> Packets Received
+        </div>
+        <div class="stat-value" style="color:var(--pink)">
+          {{ packets_received }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Result Panel -->
+    <div class="result-panel {{ 'danger' if result == 'ATTACK' else 'safe' }}">
+      <div class="result-header">
+        <div class="result-icon {{ 'danger' if result == 'ATTACK' else 'safe' }}">
+          {% if result == 'ATTACK' %}🚨{% else %}🛡{% endif %}
+        </div>
+        <div>
+          <div class="result-label">Real-Time Classification</div>
+          <div class="result-value {{ 'danger' if result == 'ATTACK' else 'safe' }}">
+            {% if result == 'ATTACK' %}⚠ ATTACK DETECTED{% else %}✓ NORMAL TRAFFIC{% endif %}
+          </div>
+        </div>
+        <div style="margin-left:auto;">
+          <div class="live-badge">
+            <span class="live-dot"></span>
+            LIVE
+          </div>
+        </div>
+      </div>
+
+      <!-- Ensemble Confidence -->
+      <div class="ensemble-conf">
+        <span class="ensemble-label">Threat Score</span>
+        <div class="ensemble-bar">
+          <div class="ensemble-bar-fill" 
+               style="width:{{ (confidence * 100)|round }}%;background:{{ 'var(--grad-danger)' if result == 'ATTACK' else 'var(--grad-safe)' }}"></div>
+        </div>
+        <span class="ensemble-value" style="color:{{ 'var(--red)' if result == 'ATTACK' else 'var(--green)' }}">
+          {{ (confidence * 100)|round(1) }}%
+        </span>
+      </div>
+
+      <!-- Per-Agent Scores -->
+      <div class="confidence-section">
+        <h4><span>🧠</span> Agent Consensus</h4>
+        <div class="agent-grid">
+          <div class="agent-card">
+            <div class="agent-name">Agent 1</div>
+            <div class="agent-score" style="color:{{ 'var(--red)' if result == 'ATTACK' else 'var(--green)' }}">
+              {{ (model1_conf * 100)|round(1) }}%
+            </div>
+            <div class="agent-bar">
+              <div class="agent-bar-fill {{ 'danger' if result == 'ATTACK' else 'safe' }}" 
+                   style="width:{{ (model1_conf * 100)|round }}%"></div>
+            </div>
+          </div>
+          <div class="agent-card">
+            <div class="agent-name">Agent 2</div>
+            <div class="agent-score" style="color:{{ 'var(--red)' if result == 'ATTACK' else 'var(--green)' }}">
+              {{ (model2_conf * 100)|round(1) }}%
+            </div>
+            <div class="agent-bar">
+              <div class="agent-bar-fill {{ 'danger' if result == 'ATTACK' else 'safe' }}" 
+                   style="width:{{ (model2_conf * 100)|round }}%"></div>
+            </div>
+          </div>
+          <div class="agent-card">
+            <div class="agent-name">Agent 3</div>
+            <div class="agent-score" style="color:{{ 'var(--red)' if result == 'ATTACK' else 'var(--green)' }}">
+              {{ (model3_conf * 100)|round(1) }}%
+            </div>
+            <div class="agent-bar">
+              <div class="agent-bar-fill {{ 'danger' if result == 'ATTACK' else 'safe' }}" 
+                   style="width:{{ (model3_conf * 100)|round }}%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Feature Values Table -->
+    <div class="glass-card" style="margin-top:1.5rem;">
+      <h3 style="font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:1.2rem;display:flex;align-items:center;gap:.5rem;">
+        <span>📋</span> Live Feature Values
+      </h3>
+      <table class="feature-table">
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>Value</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for key, value in features.items() %}
+          <tr>
+            <td>{{ key }}</td>
+            <td>{{ value }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Navigation -->
+    <div class="back-row">
+      <a href="/" class="btn btn-secondary">← Back to Dashboard</a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.agent-bar-fill, .ensemble-bar-fill').forEach(bar => {
+    const w = bar.style.width;
+    bar.style.width = '0%';
+    setTimeout(() => { bar.style.width = w; }, 200);
+  });
+
+  // Stat value count-up animation
+  document.querySelectorAll('.stat-value').forEach(el => {
+    const val = parseInt(el.textContent);
+    if (!isNaN(val) && val > 0) {
+      let current = 0;
+      const step = Math.max(1, Math.ceil(val / 30));
+      const interval = setInterval(() => {
+        current += step;
+        if (current >= val) { current = val; clearInterval(interval); }
+        el.textContent = current.toLocaleString();
+      }, 30);
+    }
+  });
+});
+</script>
+{% endblock %}
